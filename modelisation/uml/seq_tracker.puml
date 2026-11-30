@@ -1,0 +1,44 @@
+@startuml
+!include style.iuml
+title Diagramme de séquence - Ajouter une entrée au journal d'émotions
+autonumber
+hide footbox
+skinparam BoxBorderColor #8A9AA5
+actor Utilisateur
+box "VUE (client Angular)" #F3FAF5
+participant "AjoutEntree\nComponent" as V
+participant "Tracker\nService" as S
+end box
+box "CONTRÔLEUR (API ASP.NET Core)" #FFFBEA
+participant "Tracker\nController" as C
+participant "Journal\nService" as M
+end box
+box "MODÈLE" #EEF4FB
+participant "Journal\nRepository" as R
+database PostgreSQL as DB
+end box
+
+Utilisateur -> V : choisit émotion, intensité, note
+V -> V : valide le formulaire
+V -> S : ajouterEntree(dto)
+S -> C : POST /api/tracker/entries\n(jeton JWT, HTTPS)
+C -> C : vérifie jeton et rôle
+C -> M : creerEntree(idUtilisateur, dto)
+M -> M : contrôle RG-T01, RG-T03, RG-T06
+alt règle non respectée
+  M --> C : erreur de validation
+  C --> S : 400 Bad Request
+  S --> V : message d'erreur
+  V --> Utilisateur : affiche l'erreur
+else règles respectées
+  M -> M : chiffre la note (RG-T07)
+  M -> R : ajouter(entree)
+  R -> DB : INSERT entree_journal
+  DB --> R : identifiant
+  R --> M : entrée créée
+  M --> C : entrée (note déchiffrée)
+  C --> S : 201 Created
+  S --> V : entrée
+  V --> Utilisateur : confirmation,\njournal mis à jour
+end
+@enduml

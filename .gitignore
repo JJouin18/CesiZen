@@ -1,0 +1,25 @@
+# Systèmes
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Fichiers temporaires Office
+~$*
+
+# Éditeurs
+.vscode/
+.idea/
+
+# .NET (bloc 2)
+bin/
+obj/
+*.user
+
+# Angular / Node (bloc 2)
+node_modules/
+dist/
+.angular/
+
+# Secrets
+.env
+appsettings.Development.json

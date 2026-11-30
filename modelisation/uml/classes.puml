@@ -1,0 +1,155 @@
+@startuml
+!include style.iuml
+title Diagramme de classes général - CESIZen (6 modules)
+hide empty members
+hide circle
+skinparam linetype polyline
+skinparam nodesep 35
+skinparam ranksep 60
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor #8A9AA5
+
+class Utilisateur <<Comptes>> #DDF0E4 {
+  -id : Guid
+  -email : string
+  -pseudo : string
+  -motDePasseHash : string
+  -role : Role
+  -statut : StatutCompte
+  -dateCreation : DateTime
+  -dateDerniereConnexion : DateTime
+  -dateConsentementTracker : DateTime
+  +estActif() : bool
+  +desactiver() : void
+  +donnerConsentementTracker() : void
+}
+class JetonReinitialisation <<Comptes>> #DDF0E4 {
+  -id : int
+  -jetonHash : string
+  -dateExpiration : DateTime
+  -utilise : bool
+  +estValide() : bool
+}
+enum Role <<Comptes>> #DDF0E4 {
+  UTILISATEUR
+  ADMIN
+}
+enum StatutCompte <<Comptes>> #DDF0E4 {
+  EN_ATTENTE
+  ACTIF
+  DESACTIVE
+}
+class Menu <<Informations>> #E7F1FB {
+  -id : int
+  -libelle : string
+  -ordre : int
+  -actif : bool
+}
+class Page <<Informations>> #E7F1FB {
+  -id : int
+  -titre : string
+  -slug : string
+  -contenu : string
+  -statut : StatutPage
+  -datePublication : DateTime
+  -dateMaj : DateTime
+  +publier() : void
+}
+enum StatutPage <<Informations>> #E7F1FB {
+  BROUILLON
+  PUBLIEE
+}
+class Diagnostic <<Diagnostics>> #F9EEDA {
+  -id : int
+  -dateRealisation : DateTime
+  -scoreTotal : int
+  +calculerScore() : int
+}
+class EvenementVie <<Diagnostics>> #F9EEDA {
+  -id : int
+  -libelle : string
+  -points : int
+  -actif : bool
+}
+class NiveauStress <<Diagnostics>> #F9EEDA {
+  -id : int
+  -scoreMin : int
+  -scoreMax : int
+  -titre : string
+  -message : string
+  +correspond(score : int) : bool
+}
+class ExerciceRespiration <<Respiration>> #EFEDFF {
+  -id : int
+  -nom : string
+  -dureeInspiration : int
+  -dureeApnee : int
+  -dureeExpiration : int
+  -actif : bool
+  +dureeCycle() : int
+}
+class CategorieActivite <<Activités>> #F9ECE7 {
+  -id : int
+  -libelle : string
+}
+class ActiviteDetente <<Activités>> #F9ECE7 {
+  -id : int
+  -titre : string
+  -description : string
+  -dureeMinutes : int
+  -actif : bool
+}
+class Favori <<Activités>> #F9ECE7 {
+  -dateAjout : DateTime
+}
+class EntreeJournal <<Tracker>> #FBEBEB {
+  -id : Guid
+  -dateHeure : DateTime
+  -intensite : int
+  -noteChiffree : byte[]
+  +modifier(emotion, intensite, note) : void
+}
+class Emotion <<Tracker>> #FBEBEB {
+  -id : int
+  -libelle : string
+  -actif : bool
+}
+class EmotionBase <<Tracker>> #FBEBEB {
+  -id : int
+  -libelle : string
+  -couleur : string
+  -actif : bool
+}
+
+Role -[hidden]- StatutCompte
+Utilisateur ..> Role
+Utilisateur ..> StatutCompte
+Page ..> StatutPage
+
+Utilisateur "1" -- "0..*" JetonReinitialisation : possède >
+Utilisateur "1" -- "0..*" Page : rédige >
+Menu "0..1" -- "0..*" Page : contient >
+Menu "0..1" -- "0..*" Menu : parent de >
+Utilisateur "1" -- "0..*" Diagnostic : réalise >
+Diagnostic "0..*" -- "1..*" EvenementVie : comporte >
+CategorieActivite "1" -- "0..*" ActiviteDetente : regroupe >
+Utilisateur "0..*" -- "0..*" ActiviteDetente
+(Utilisateur, ActiviteDetente) .. Favori
+EmotionBase "1" *-- "1..*" Emotion : regroupe >
+Utilisateur "1" *-- "0..*" EntreeJournal : saisit >
+EntreeJournal "0..*" -- "1" Emotion : qualifiée par >
+Diagnostic -[hidden]- NiveauStress
+Diagnostic -[hidden]- ExerciceRespiration
+
+legend right
+  <b>Couleur = module</b>
+  <font color=#3F9A62>██</font> Comptes
+  <font color=#4A86C5>██</font> Informations
+  <font color=#D9A800>██</font> Diagnostics
+  <font color=#7B6CD9>██</font> Respiration
+  <font color=#D9774A>██</font> Activités de détente
+  <font color=#C94F4F>██</font> Tracker d'émotions
+  NiveauStress et ExerciceRespiration :
+  classes de paramétrage, sans association
+endlegend
+@enduml
