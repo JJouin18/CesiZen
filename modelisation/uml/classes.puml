@@ -17,6 +17,8 @@ class Utilisateur <<Comptes>> #DDF0E4 {
   -role : Role
   -statut : StatutCompte
   -dateCreation : DateTime
+  -dateModification : DateTime
+  -dateSuppression : DateTime
   -dateDerniereConnexion : DateTime
   -dateConsentementTracker : DateTime
   +estActif() : bool
@@ -127,6 +129,7 @@ Utilisateur ..> StatutCompte
 Page ..> StatutPage
 
 Utilisateur "1" -- "0..*" JetonReinitialisation : possède >
+Utilisateur "0..1" -- "0..*" Utilisateur : crée >
 Utilisateur "1" -- "0..*" Page : rédige >
 Menu "0..1" -- "0..*" Page : contient >
 Menu "0..1" -- "0..*" Menu : parent de >

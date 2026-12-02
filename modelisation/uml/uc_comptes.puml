@@ -9,7 +9,7 @@ U <|-- A
 rectangle "CESIZen - Module Comptes" {
   usecase "Créer un compte" as UC1
   usecase "Se connecter" as UC2
-  usecase "Réinitialiser un\nmot de passe oublié" as UC3
+  usecase "Réinitialiser son\nmot de passe" as UC3
   usecase "Recevoir un e-mail\nde confirmation" as UC4
   usecase "Se déconnecter" as UC5
   usecase "Gérer son profil" as UC6
@@ -25,6 +25,7 @@ V --> UC2
 V --> UC3
 UC1 ..> UC4 : <<include>>
 UC3 ..> UC4 : <<include>>
+U --> UC3
 U --> UC5
 U --> UC6
 UC6 <.. UC7 : <<extend>>
